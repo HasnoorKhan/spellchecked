@@ -517,7 +517,60 @@
   el.checkBtn.addEventListener('click', () => { if (TOUCH) el.editor.blur(); runCheck(true); });
   el.fixAll.addEventListener('click', fixAll);
 
+  /* Clear Text: the text breaks into particles that drift away (same effect as the theme button). */
+  function dissolveText() {
+    if (!el.editor.value.trim() || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const wrap = el.editor.parentElement, wr = wrap.getBoundingClientRect();
+    if (!wr.width || !wr.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil(wr.width * dpr); cv.height = Math.ceil(wr.height * dpr);
+    const g = cv.getContext('2d'); g.scale(dpr, dpr); g.textBaseline = 'middle';
+    const walker = document.createTreeWalker(el.backdrop, NodeFilter.SHOW_TEXT), rng = document.createRange();
+    let drawn = 0;
+    for (let n = walker.nextNode(); n && drawn < 2500; n = walker.nextNode()) {
+      const cs = getComputedStyle(n.parentElement);
+      g.fillStyle = cs.color; g.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      for (let i = 0; i < n.length && drawn < 2500; i++) {
+        const ch = n.data[i]; if (!ch.trim()) continue;
+        rng.setStart(n, i); rng.setEnd(n, i + 1);
+        const r = rng.getBoundingClientRect();
+        if (r.bottom < wr.top || r.top > wr.bottom || r.right < wr.left || r.left > wr.right) continue;
+        g.fillText(ch, r.left - wr.left, r.top - wr.top + r.height / 2 + 1); drawn++;
+      }
+    }
+    const px = g.getImageData(0, 0, cv.width, cv.height).data, parts = [];
+    const step = 2;
+    for (let y = 0; y < cv.height; y += step) for (let x = 0; x < cv.width; x += step) {
+      const a = px[(y * cv.width + x) * 4 + 3];
+      if (a > 70) {
+        const o = (y * cv.width + x) * 4, ang = Math.random() * 6.283, sp = 14 + Math.random() * 60;
+        parts.push({ x: x / dpr, y: y / dpr, c: 'rgb(' + px[o] + ',' + px[o + 1] + ',' + px[o + 2] + ')', a: a / 255, vx: Math.cos(ang) * sp + 18, vy: Math.sin(ang) * sp - 22, d: (x / cv.width) * .4 + Math.random() * .15 });
+      }
+    }
+    if (!parts.length) return;
+    const out = document.createElement('canvas');
+    out.width = cv.width; out.height = cv.height; out.className = 'dissolve';
+    out.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3';
+    wrap.appendChild(out);
+    const o2 = out.getContext('2d'); o2.scale(dpr, dpr);
+    const u = 2 / dpr, t0 = performance.now(), T = 950;
+    (function frame(now) {
+      const t = Math.min(1, (now - t0) / T);
+      o2.clearRect(0, 0, wr.width, wr.height);
+      for (const p of parts) {
+        const k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = k * k;
+        if (k >= 1) continue;
+        o2.globalAlpha = p.a * (1 - k); o2.fillStyle = p.c;
+        o2.fillRect(p.x + p.vx * e * 2, p.y + p.vy * e * 2, u + k * .8, u + k * .8);
+      }
+      o2.globalAlpha = 1;
+      if (t < 1) requestAnimationFrame(frame); else out.remove();
+    })(t0);
+  }
+
   el.clearBtn.addEventListener('click', () => {
+    dissolveText();
     let ok = false;
     if (!TOUCH) {                                     // on phones focusing the box would pop the keyboard up
       el.editor.focus();
