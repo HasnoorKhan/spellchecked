@@ -108,23 +108,25 @@
         pctx.clearRect(0, 0, old.w, old.h); pctx.fillStyle = old.color;
         old.parts.forEach(function (p) {
           var k = Math.max(0, (t - p.d) / (1 - p.d)), e = k * k;
-          pctx.globalAlpha = p.a * (1 - k); pctx.fillRect(p.x + p.vx * e * 2, p.y + p.vy * e * 2, 1.6, 1.6);
+          pctx.globalAlpha = p.a * (1 - k); pctx.beginPath(); pctx.arc(p.x + .8 + p.vx * e * 2, p.y + .8 + p.vy * e * 2, .9, 0, 6.2832); pctx.fill();
         });
         pctx.globalAlpha = 1;
       }).then(function () { paintBtn(); return sample(useEl.getAttribute('href')); });
     }).then(function (nw) {
       ensureCanvas(nw.w, nw.h);
-      nw.parts.forEach(function (p) { var ang = Math.random() * 6.283, r = 10 + Math.random() * 30; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r; p.d = Math.random() * .35; });
+      nw.parts.forEach(function (p) { var ang = Math.random() * 6.283, r = 10 + Math.random() * 30; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r; p.d = Math.random() * .22; });
       return run(400, function (t) {
         pctx.clearRect(0, 0, nw.w, nw.h); pctx.fillStyle = nw.color;
         nw.parts.forEach(function (p) {
-          var k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = 1 - Math.pow(1 - k, 3);
-          pctx.globalAlpha = p.a * Math.min(1, k * 3); pctx.fillRect(p.x + p.sx * (1 - e), p.y + p.sy * (1 - e), 1.6, 1.6);
+          var k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = 1 - Math.pow(1 - k, 5);
+          pctx.globalAlpha = p.a * Math.min(1, k * 2.5); pctx.beginPath(); pctx.arc(p.x + .8 + p.sx * (1 - e), p.y + .8 + p.sy * (1 - e), .9, 0, 6.2832); pctx.fill();
         });
         pctx.globalAlpha = 1;
       });
     }).catch(function () { paintBtn(); }).then(function () {
-      btn.classList.remove('pfx'); if (pctx) pctx.clearRect(0, 0, pcv.width, pcv.height); pbusy = false;
+      // hand over to the real icon and text with a short cross-fade (no pop)
+      btn.classList.remove('pfx'); if (pcv) pcv.style.opacity = '0';
+      setTimeout(function () { if (pctx) pctx.clearRect(0, 0, pcv.width, pcv.height); if (pcv) pcv.style.opacity = ''; pbusy = false; }, 200);
     });
   }
 

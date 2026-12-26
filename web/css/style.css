@@ -1219,3 +1219,4 @@ html button.theme-switch:not([disabled]):active { transform: none !important; }
 .theme-switch { position: relative; }
 .theme-switch.pfx .ic, .theme-switch.pfx .theme-label { opacity: 0 !important; transition: none !important; }
 .theme-switch.fx .ic, .theme-switch.fx .theme-label { opacity: 1; }
+.theme-particles { transition: opacity .18s ease; }
