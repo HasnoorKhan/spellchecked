@@ -1213,3 +1213,9 @@ html button.theme-switch:not([disabled]):active { transform: none !important; }
 ::view-transition-group(themebtn), ::view-transition-old(themebtn), ::view-transition-new(themebtn) { animation: none; }
 ::view-transition-old(themebtn) { display: none; }
 .theme-switch.fx .ic, .theme-switch.fx .theme-label { opacity: 0; }
+
+/* particle swap on the theme button */
+.theme-particles { position: absolute; inset: 0; pointer-events: none; }
+.theme-switch { position: relative; }
+.theme-switch.pfx .ic, .theme-switch.pfx .theme-label { opacity: 0 !important; transition: none !important; }
+.theme-switch.fx .ic, .theme-switch.fx .theme-label { opacity: 1; }

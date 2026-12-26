@@ -56,14 +56,83 @@
     setTimeout(function () { root.classList.remove('theme-fade'); }, 700);
   }
 
+
+  /* Particle swap: the old icon + text break into particles and scatter, the new ones
+     are rebuilt from particles. Same animation on every switch. */
+  var pcv = null, pctx = null, pbusy = false;
+  function sample(iconId) {                      // -> Promise of {parts, w, h, ox, oy} for what the button shows now
+    var b = btn.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var ic = btn.querySelector('.ic').getBoundingClientRect(), lb = labelEl.getBoundingClientRect();
+    var cs = getComputedStyle(btn), lcs = getComputedStyle(labelEl);
+    var c = document.createElement('canvas'); c.width = Math.ceil(b.width * dpr); c.height = Math.ceil(b.height * dpr);
+    var g = c.getContext('2d'); g.scale(dpr, dpr);
+    g.fillStyle = lcs.color; g.font = lcs.fontWeight + ' ' + lcs.fontSize + ' ' + lcs.fontFamily; g.textBaseline = 'middle';
+    g.fillText(labelEl.textContent, lb.left - b.left, lb.top - b.top + lb.height / 2 + 0.5);
+    var sym = document.querySelector(iconId), svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + cs.color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (sym ? sym.innerHTML : '') + '</svg>';
+    return new Promise(function (res) {
+      var img = new Image();
+      img.onload = function () {
+        g.drawImage(img, ic.left - b.left, ic.top - b.top, ic.width, ic.height);
+        var px = g.getImageData(0, 0, c.width, c.height).data, parts = [], step = Math.max(1, Math.round(1.6 * dpr));
+        for (var y = 0; y < c.height; y += step) for (var x = 0; x < c.width; x += step) {
+          var a = px[(y * c.width + x) * 4 + 3];
+          if (a > 90) parts.push({ x: x / dpr, y: y / dpr, a: a / 255 });
+        }
+        res({ parts: parts, w: b.width, h: b.height, color: lcs.color });
+      };
+      img.onerror = function () { res({ parts: [], w: b.width, h: b.height, color: lcs.color }); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  function ensureCanvas(w, h) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!pcv) { pcv = document.createElement('canvas'); pcv.className = 'theme-particles'; pcv.setAttribute('aria-hidden', 'true'); btn.appendChild(pcv); pctx = pcv.getContext('2d'); }
+    pcv.width = Math.ceil(w * dpr); pcv.height = Math.ceil(h * dpr); pcv.style.width = w + 'px'; pcv.style.height = h + 'px';
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function run(ms, draw) {
+    return new Promise(function (res) {
+      var t0 = performance.now();
+      (function f(now) { var t = Math.min(1, (now - t0) / ms); draw(t); if (t < 1) requestAnimationFrame(f); else res(); })(t0);
+    });
+  }
+  function particleSwap() {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || pbusy) { paintBtn(); return; }
+    pbusy = true;
+    var curIcon = useEl.getAttribute('href');
+    sample(curIcon).then(function (old) {
+      ensureCanvas(old.w, old.h); btn.classList.add('pfx');
+      old.parts.forEach(function (p) { var ang = Math.random() * 6.283, sp = 8 + Math.random() * 26; p.vx = Math.cos(ang) * sp; p.vy = Math.sin(ang) * sp - 6; p.d = Math.random() * .35; });
+      return run(320, function (t) {
+        pctx.clearRect(0, 0, old.w, old.h); pctx.fillStyle = old.color;
+        old.parts.forEach(function (p) {
+          var k = Math.max(0, (t - p.d) / (1 - p.d)), e = k * k;
+          pctx.globalAlpha = p.a * (1 - k); pctx.fillRect(p.x + p.vx * e * 2, p.y + p.vy * e * 2, 1.6, 1.6);
+        });
+        pctx.globalAlpha = 1;
+      }).then(function () { paintBtn(); return sample(useEl.getAttribute('href')); });
+    }).then(function (nw) {
+      ensureCanvas(nw.w, nw.h);
+      nw.parts.forEach(function (p) { var ang = Math.random() * 6.283, r = 10 + Math.random() * 30; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r; p.d = Math.random() * .35; });
+      return run(400, function (t) {
+        pctx.clearRect(0, 0, nw.w, nw.h); pctx.fillStyle = nw.color;
+        nw.parts.forEach(function (p) {
+          var k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = 1 - Math.pow(1 - k, 3);
+          pctx.globalAlpha = p.a * Math.min(1, k * 3); pctx.fillRect(p.x + p.sx * (1 - e), p.y + p.sy * (1 - e), 1.6, 1.6);
+        });
+        pctx.globalAlpha = 1;
+      });
+    }).catch(function () { paintBtn(); }).then(function () {
+      btn.classList.remove('pfx'); if (pctx) pctx.clearRect(0, 0, pcv.width, pcv.height); pbusy = false;
+    });
+  }
+
   btn.addEventListener('click', function () {
     var before = useEl && useEl.getAttribute('href');
     mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
     smooth(paint);
-    // same fade out / swap / fade in for every switch
-    btn.classList.add('fx');
-    clearTimeout(btn._fx);
-    btn._fx = setTimeout(function () { paintBtn(); btn.classList.remove('fx'); }, 120);
+    particleSwap();
     try {
       if (mode === 'auto') localStorage.removeItem('theme');
       else localStorage.setItem('theme', mode);
