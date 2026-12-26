@@ -61,7 +61,7 @@
      are rebuilt from particles. Same animation on every switch. */
   var pcv = null, pctx = null, pbusy = false;
   function sample(iconId) {                      // -> Promise of {parts, w, h, ox, oy} for what the button shows now
-    var b = btn.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var b = btn.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3);
     var ic = btn.querySelector('.ic').getBoundingClientRect(), lb = labelEl.getBoundingClientRect();
     var cs = getComputedStyle(btn), lcs = getComputedStyle(labelEl);
     var c = document.createElement('canvas'); c.width = Math.ceil(b.width * dpr); c.height = Math.ceil(b.height * dpr);
@@ -73,10 +73,10 @@
       var img = new Image();
       img.onload = function () {
         g.drawImage(img, ic.left - b.left, ic.top - b.top, ic.width, ic.height);
-        var px = g.getImageData(0, 0, c.width, c.height).data, parts = [], step = Math.max(1, Math.round(1.6 * dpr));
+        var px = g.getImageData(0, 0, c.width, c.height).data, parts = [], step = 1;
         for (var y = 0; y < c.height; y += step) for (var x = 0; x < c.width; x += step) {
           var a = px[(y * c.width + x) * 4 + 3];
-          if (a > 90) parts.push({ x: x / dpr, y: y / dpr, a: a / 255 });
+          if (a > 12) parts.push({ x: x / dpr, y: y / dpr, a: a / 255, u: 1 / dpr });
         }
         res({ parts: parts, w: b.width, h: b.height, color: lcs.color });
       };
@@ -85,7 +85,7 @@
     });
   }
   function ensureCanvas(w, h) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
     if (!pcv) { pcv = document.createElement('canvas'); pcv.className = 'theme-particles'; pcv.setAttribute('aria-hidden', 'true'); btn.appendChild(pcv); pctx = pcv.getContext('2d'); }
     pcv.width = Math.ceil(w * dpr); pcv.height = Math.ceil(h * dpr); pcv.style.width = w + 'px'; pcv.style.height = h + 'px';
     pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -108,7 +108,7 @@
         pctx.clearRect(0, 0, old.w, old.h); pctx.fillStyle = old.color;
         old.parts.forEach(function (p) {
           var k = Math.max(0, (t - p.d) / (1 - p.d)), e = k * k;
-          pctx.globalAlpha = p.a * (1 - k); pctx.beginPath(); pctx.arc(p.x + .8 + p.vx * e * 2, p.y + .8 + p.vy * e * 2, .9, 0, 6.2832); pctx.fill();
+          pctx.globalAlpha = p.a * (1 - k); pctx.fillRect(p.x + p.vx * e * 2, p.y + p.vy * e * 2, p.u + k, p.u + k);
         });
         pctx.globalAlpha = 1;
       }).then(function () { paintBtn(); return sample(useEl.getAttribute('href')); });
@@ -119,7 +119,7 @@
         pctx.clearRect(0, 0, nw.w, nw.h); pctx.fillStyle = nw.color;
         nw.parts.forEach(function (p) {
           var k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = 1 - Math.pow(1 - k, 5);
-          pctx.globalAlpha = p.a * Math.min(1, k * 2.5); pctx.beginPath(); pctx.arc(p.x + .8 + p.sx * (1 - e), p.y + .8 + p.sy * (1 - e), .9, 0, 6.2832); pctx.fill();
+          var sz = p.u + (1 - e); pctx.globalAlpha = p.a * Math.min(1, k * 2.5); pctx.fillRect(p.x + p.sx * (1 - e) - (sz - p.u) / 2, p.y + p.sy * (1 - e) - (sz - p.u) / 2, sz, sz);
         });
         pctx.globalAlpha = 1;
       });
