@@ -104,7 +104,7 @@
     sample(curIcon).then(function (old) {
       ensureCanvas(old.w, old.h); btn.classList.add('pfx');
       old.parts.forEach(function (p) { var ang = Math.random() * 6.283, sp = 8 + Math.random() * 26; p.vx = Math.cos(ang) * sp; p.vy = Math.sin(ang) * sp - 6; p.d = Math.random() * .35; });
-      return run(320, function (t) {
+      return run(560, function (t) {
         pctx.clearRect(0, 0, old.w, old.h); pctx.fillStyle = old.color;
         old.parts.forEach(function (p) {
           var k = Math.max(0, (t - p.d) / (1 - p.d)), e = k * k;
@@ -115,10 +115,10 @@
     }).then(function (nw) {
       ensureCanvas(nw.w, nw.h);
       nw.parts.forEach(function (p) { var ang = Math.random() * 6.283, r = 10 + Math.random() * 30; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r; p.d = Math.random() * .22; });
-      return run(400, function (t) {
+      return run(760, function (t) {
         pctx.clearRect(0, 0, nw.w, nw.h); pctx.fillStyle = nw.color;
         nw.parts.forEach(function (p) {
-          var k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = 1 - Math.pow(1 - k, 5);
+          var k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = 1 - Math.pow(1 - k, 4);
           var sz = p.u + (1 - e); pctx.globalAlpha = p.a * Math.min(1, k * 2.5); pctx.fillRect(p.x + p.sx * (1 - e) - (sz - p.u) / 2, p.y + p.sy * (1 - e) - (sz - p.u) / 2, sz, sz);
         });
         pctx.globalAlpha = 1;
