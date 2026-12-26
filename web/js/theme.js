@@ -51,8 +51,10 @@
   }
 
   btn.addEventListener('click', function () {
+    var before = useEl && useEl.getAttribute('href');
     mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
     smooth(paint);
+    btn.classList.toggle('same-icon', !!useEl && useEl.getAttribute('href') === before);   // Auto <-> the matching theme: icon stays put
     btn.classList.remove('spin'); requestAnimationFrame(function () { requestAnimationFrame(function () { btn.classList.add('spin'); }); });
     try {
       if (mode === 'auto') localStorage.removeItem('theme');

@@ -1196,3 +1196,4 @@ html[data-theme="light"] .theme-switch:active {
 .theme-switch[data-mode="auto"]:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.18) !important; }
 .theme-switch { -webkit-tap-highlight-color: transparent; }
 html button.theme-switch:not([disabled]):active { transform: none !important; }
+.theme-switch.same-icon.spin .ic { animation: none !important; }
