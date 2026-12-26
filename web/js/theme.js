@@ -60,9 +60,8 @@
     var before = useEl && useEl.getAttribute('href');
     mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
     smooth(paint);
-    // fade out, swap, fade in. When Auto and the chosen theme share an icon, only the text fades.
-    var sameIcon = INFO[mode === 'auto' ? resolve(mode) : mode].icon === before;
-    btn.classList.add('fx'); btn.classList.toggle('fx-text', sameIcon);
+    // same fade out / swap / fade in for every switch
+    btn.classList.add('fx');
     clearTimeout(btn._fx);
     btn._fx = setTimeout(function () { paintBtn(); btn.classList.remove('fx'); }, 120);
     try {

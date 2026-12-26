@@ -1207,3 +1207,9 @@ html button.theme-switch:not([disabled]):active { transform: none !important; }
 /* theme button: no motion, only a quick fade out / in of its icon and text */
 .theme-switch .ic, .theme-switch .theme-label { transition: opacity .12s ease !important; animation: none !important; }
 .theme-switch.fx .theme-label, .theme-switch.fx:not(.fx-text) .ic { opacity: 0; }
+
+/* identical button animation on every switch: the button is kept out of the page cross-fade */
+.theme-switch { view-transition-name: themebtn; }
+::view-transition-group(themebtn), ::view-transition-old(themebtn), ::view-transition-new(themebtn) { animation: none; }
+::view-transition-old(themebtn) { display: none; }
+.theme-switch.fx .ic, .theme-switch.fx .theme-label { opacity: 0; }
