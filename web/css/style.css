@@ -1203,3 +1203,7 @@ html button.theme-switch:not([disabled]):active { transform: none !important; }
 .theme-switch.spin .ic, .theme-switch.same-icon.spin .ic { animation: themeSlide .4s var(--ease) !important; }
 .theme-switch.spin .theme-label { animation: themeSlide .4s var(--ease) .04s backwards !important; }
 @media (prefers-reduced-motion: reduce) { .theme-switch.spin .ic, .theme-switch.spin .theme-label { animation: none !important; } }
+
+/* theme button: no motion, only a quick fade out / in of its icon and text */
+.theme-switch .ic, .theme-switch .theme-label { transition: opacity .12s ease !important; animation: none !important; }
+.theme-switch.fx .theme-label, .theme-switch.fx:not(.fx-text) .ic { opacity: 0; }

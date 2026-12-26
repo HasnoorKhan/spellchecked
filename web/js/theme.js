@@ -32,12 +32,18 @@
     root.dataset.theme = theme;
     root.dataset.themeMode = mode;
     btn.dataset.mode = mode;
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5fc' : '#000000');
+  }
+
+  // the button's own icon, label and tooltip (changed separately so they can fade)
+  function paintBtn() {
+    var theme = resolve(mode);
+    var next = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
     if (useEl) useEl.setAttribute('href', INFO[mode === 'auto' ? theme : mode].icon);
     if (labelEl) labelEl.textContent = INFO[mode].label;
     var text = 'Theme: ' + INFO[mode].name + '. Switch to ' + INFO[next].name + '.';
     btn.setAttribute('aria-label', text);
     btn.setAttribute('title', text);
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5fc' : '#000000');
   }
 
   // Smooth change: cross-fade the whole page (View Transitions), else fade colours with CSS.
@@ -54,8 +60,11 @@
     var before = useEl && useEl.getAttribute('href');
     mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
     smooth(paint);
-    btn.classList.toggle('same-icon', !!useEl && useEl.getAttribute('href') === before);   // Auto <-> the matching theme: icon stays put
-    btn.classList.remove('spin'); requestAnimationFrame(function () { requestAnimationFrame(function () { btn.classList.add('spin'); }); });
+    // fade out, swap, fade in. When Auto and the chosen theme share an icon, only the text fades.
+    var sameIcon = INFO[mode === 'auto' ? resolve(mode) : mode].icon === before;
+    btn.classList.add('fx'); btn.classList.toggle('fx-text', sameIcon);
+    clearTimeout(btn._fx);
+    btn._fx = setTimeout(function () { paintBtn(); btn.classList.remove('fx'); }, 120);
     try {
       if (mode === 'auto') localStorage.removeItem('theme');
       else localStorage.setItem('theme', mode);
@@ -63,11 +72,12 @@
   });
 
   // follow the device while in Auto
-  function onSystemChange() { if (mode === 'auto') smooth(paint); }
+  function onSystemChange() { if (mode === 'auto') { smooth(paint); paintBtn(); } }
   if (query) {
     if (query.addEventListener) query.addEventListener('change', onSystemChange);
     else if (query.addListener) query.addListener(onSystemChange);
   }
 
   paint();
+  paintBtn();
 })();
