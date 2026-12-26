@@ -637,7 +637,7 @@
   // The displacement map is drawn per element at its real size (so the rim is the same width on every side)
   // and needs SVG filters inside backdrop-filter, which only Chromium supports.
   (function refraction() {
-    if (!/Chrome\//.test(navigator.userAgent)) { document.documentElement.classList.add('glass-ready'); return; }
+    if (!document.documentElement.classList.contains('refract')) { document.documentElement.classList.add('glass-ready'); return; }   // other browsers and low-power devices keep the plain blur
     function makeMap(w, h, radius, rim) {
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const ctx = c.getContext('2d'), img = ctx.createImageData(w, h), px = img.data;

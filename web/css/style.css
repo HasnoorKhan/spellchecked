@@ -3,6 +3,10 @@
    Dark SaaS look: near-black navy, indigo/violet accents, soft glows.
    ========================================================================== */
 
+/* fonts are served from this site (no third-party request) */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(../fonts/inter.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap; src: url(../fonts/jetbrains-mono.woff2) format("woff2"); }
+
 :root {
   --bg: #000000;
   --line: rgba(255, 255, 255, .08);
@@ -19,6 +23,9 @@
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(.22, .8, .24, 1);
+  --g-blur: blur(22px) saturate(180%);
+  --pad: clamp(16px, 2.4vw, 26px);
+  --gutter: clamp(16px, 4.5vw, 48px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -33,7 +40,7 @@ body {
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: hidden; position: relative;
 }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -57,7 +64,6 @@ code, kbd { font-family: var(--mono); }
 /* ---------- background ---------- */
 /* The page grid is part of the page (it scrolls with it), so the grid drawn inside the glass boxes can
    stay locked to it with no scroll tracking. */
-body { position: relative; }
 .bg-glow { position: fixed; z-index: -2; pointer-events: none; border-radius: 50%; filter: blur(90px); }
 .glow-a { right: -140px; top: 18%; }
 .glow-b { left: -200px; top: 40%; }
@@ -336,8 +342,7 @@ h2 { line-height: 1.12; letter-spacing: -.025em; font-weight: 700; }
 }
 @media (max-width: 920px) {
       .issues { max-height: 360px; }
-  .about { grid-template-columns: 1fr; }
-  .about { gap: 40px; }
+  .about { grid-template-columns: 1fr; gap: 40px; }
 }
 @media (max-width: 860px) {
   .nav-toggle { display: inline-flex; }
@@ -415,12 +420,6 @@ h2 { line-height: 1.12; letter-spacing: -.025em; font-weight: 700; }
    Translucent, blurred, light-catching surfaces floating over colourful orbs.
    Scales from phones (~320px) through tablets to wide laptops / desktops.
    ========================================================================== */
-
-:root {
-  --g-blur: blur(22px) saturate(180%);
-  --pad: clamp(16px, 2.4vw, 26px);
-  --gutter: clamp(16px, 4.5vw, 48px);
-}
 
 /* ---------- fluid containers & type ---------- */
 .wrap, .nav-inner { width: min(1180px, 100% - var(--gutter) * 2); }
@@ -551,7 +550,7 @@ body::after { width: clamp(240px, 30vw, 460px); height: clamp(240px, 30vw, 460px
 
 /* PHONE */
 @media (max-width: 640px) {
-  :root { --gutter: 14px; }
+  :root { --gutter: 14px; --g-blur: blur(14px) saturate(170%); }
   .trust { gap: 6px 16px; font-size: 13px; }
   .glass > header { padding: 14px 18px; }
   .glass > footer { padding: 10px 14px; }
@@ -564,7 +563,6 @@ body::after { width: clamp(240px, 30vw, 460px); height: clamp(240px, 30vw, 460px
   .issues { grid-template-columns: 1fr; }
   .toasts { bottom: calc(16px + env(safe-area-inset-bottom)); }
   /* lighter blur keeps scrolling smooth on phones */
-  :root { --g-blur: blur(14px) saturate(170%); }
   .pop { width: min(288px, 100vw - 28px); }
 }
 @media (max-width: 380px) {
@@ -659,6 +657,7 @@ html[data-theme="light"] {
   color-scheme: light;
   --line: rgba(30, 32, 70, .10); --line-2: rgba(30, 32, 70, .17);
   --text: #14162b; --text-2: #2b2f4a; --muted: #565c78; --faint: #7b819b; --ok: #059669; --err: #dc2626;
+  --lav: #4a2bd0; --g-blur: blur(26px) saturate(170%) brightness(1.02);
 }
 html[data-theme="light"] ::selection { background: rgba(99,102,241,.28); }
 
@@ -837,7 +836,7 @@ html[data-theme="light"] .glass .editor-wrap, html[data-theme="light"] .glass .d
   padding: 7px 14px; border-radius: 14px; font: inherit; font-size: 13.5px; font-weight: 500; line-height: 1.2;
   color: var(--muted); cursor: pointer;
   border: 1px solid var(--g-border); background: var(--g-fill-soft);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18); overflow: hidden;
 }
 .theme-switch:hover { color: var(--text); background: rgba(255,255,255,.08); }
 .theme-switch:focus-visible { outline: 2px solid var(--lav); outline-offset: 2px; }
@@ -863,9 +862,6 @@ html[data-theme="light"] .theme-switch[data-mode="light"], html[data-theme="ligh
    ========================================================================== */
 
 /* ---------- light theme: much more saturated colour behind and inside the glass ---------- */
-html[data-theme="light"] {
-  --lav: #4a2bd0;
-}
 html[data-theme="light"] .cursor-glow { background: radial-gradient(circle, rgba(124,58,237,.42) 0%, rgba(14,165,233,.28) 45%, transparent 70%); }
 
 /* vivid accents */
@@ -946,7 +942,6 @@ html[data-theme="light"] .stat.accent { background: linear-gradient(150deg, rgba
 html[data-theme="light"] .arch-node.n2 { background: linear-gradient(135deg, rgba(99,102,241,.45), rgba(139,92,246,.18)); }
 html[data-theme="light"] .footer-card { box-shadow: var(--g-shadow); }
 /* the glass saturation boost was shifting violet toward magenta and teal toward neon: keep it gentle */
-html[data-theme="light"] { --g-blur: blur(26px) saturate(170%) brightness(1.02); }
 @media (max-width: 640px) { html[data-theme="light"] { --g-blur: blur(16px) saturate(170%) brightness(1.02); } }
 
 /* ---------- light theme: make the background grid visible ---------- */
@@ -959,7 +954,7 @@ html[data-theme="light"] { --g-blur: blur(26px) saturate(170%) brightness(1.02);
 
 /* ---------- phone: Check Spelling on the right ---------- */
 @media (max-width: 640px) {
-  .glass .foot-actions #checkBtn { margin-left: auto; }
+  .glass .foot-actions #checkBtn { margin-left: auto; padding-right: 12px; margin-right: 0; }
 }
 
 /* ---------- Input/Output header and footer: slightly frosted ---------- */
@@ -968,7 +963,7 @@ html[data-theme="light"] { --g-blur: blur(26px) saturate(170%) brightness(1.02);
 }
 
 /* ---------- dark mode: richer colour ---------- */
-html[data-theme="dark"] { --g-blur: blur(22px) saturate(260%); }
+html[data-theme="dark"] { --g-blur: blur(22px) saturate(260%); --bg: #000; }
 html[data-theme="dark"] .bg-glow, html[data-theme="dark"] body::before, html[data-theme="dark"] body::after { opacity: 1; filter: blur(90px) saturate(1.8); }
 html[data-theme="dark"] .stat.accent, html[data-theme="dark"] .ficon { filter: saturate(1.5); }
 
@@ -996,9 +991,6 @@ html[data-theme="dark"] .stat.accent, html[data-theme="dark"] .ficon { filter: s
 /* ---------- grid: centred (symmetrical) and clearer in dark mode ---------- */
 
 /* ---------- phones: button highlights get even padding; text still lines up on the left ---------- */
-@media (max-width: 640px) {
-  .glass .foot-actions #checkBtn { padding-right: 12px; margin-right: 0; }
-}
 
 /* ---------- mid widths (desktop mode on a phone): both footers stay on one line ---------- */
 @media (min-width: 641px) and (max-width: 1100px) {
@@ -1121,7 +1113,6 @@ html.refract .glass, html.refract .glass.out {
 /* no grid lines anywhere */
 
 /* AMOLED black + richer colour in dark mode */
-html[data-theme="dark"] { --bg: #000; }
 html[data-theme="dark"] { background-color: #000; }
 html[data-theme="dark"] body { background: none; }
 html[data-theme="dark"] {
@@ -1166,7 +1157,7 @@ html[data-theme="light"] .glass > header, html[data-theme="light"] .glass > foot
 
 /* theme button animation */
 .theme-switch { transition: transform .25s var(--ease), background .25s, color .25s, box-shadow .25s; }
-.theme-switch .ic { transition: transform .5s var(--ease); }
+.theme-switch .ic { transition: transform .5s var(--ease); will-change: transform; }
 .theme-switch.spin .ic { animation: themeIcon .6s var(--ease); }
 .theme-switch.spin .theme-label { animation: themeLabel .45s var(--ease); }
 @keyframes themeIcon { 0% { transform: rotate(-200deg) scale(.2); opacity: 0; } 60% { transform: rotate(15deg) scale(1.25); opacity: 1; } 100% { transform: rotate(0) scale(1); } }
@@ -1174,10 +1165,8 @@ html[data-theme="light"] .glass > header, html[data-theme="light"] .glass > foot
 @keyframes themePop { 40% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .theme-switch.spin, .theme-switch.spin .ic, .theme-switch.spin .theme-label { animation: none; } }
 html[data-theme="light"] .nav, html[data-theme="light"] .nav::before { background: linear-gradient(135deg, rgba(255,255,255,.50), rgba(255,255,255,.22) 55%, rgba(255,255,255,.38)); }
-.theme-switch { overflow: hidden; }
 @keyframes themeIcon { 0% { transform: rotate(-180deg) scale(.3); opacity: 0; } 100% { transform: rotate(0) scale(1); opacity: 1; } }
 .theme-switch .ic, .theme-switch .theme-label { transition: opacity .08s ease, transform .5s var(--ease); }
-.theme-switch .ic { will-change: transform; }
 @keyframes themeIcon { 0% { transform: rotate(-200deg) scale(.2); opacity: 0; } 60% { transform: rotate(15deg) scale(1.25); opacity: 1; } 100% { transform: rotate(0) scale(1); opacity: 1; } }
 .theme-switch, .theme-switch:active { transform-origin: center; }
 

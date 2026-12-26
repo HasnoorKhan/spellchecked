@@ -410,3 +410,11 @@ Issues and pull requests are welcome. Please:
 
 The dictionary was built from the open `word-list` English word list (MIT licence), ordered by word frequency from
 `wordfreq`, plus a small supplement of contractions, technical terms, months, countries and common names.
+
+## Tests
+
+The engine tests run the real C engine (compiled to `web/engine.wasm`) in Node, with no extra packages:
+
+```
+node --test tests/engine.test.mjs
+```
