@@ -1197,3 +1197,9 @@ html[data-theme="light"] .theme-switch:active {
 .theme-switch { -webkit-tap-highlight-color: transparent; }
 html button.theme-switch:not([disabled]):active { transform: none !important; }
 .theme-switch.same-icon.spin .ic { animation: none !important; }
+
+/* every toggle: icon and label slide in */
+@keyframes themeSlide { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+.theme-switch.spin .ic, .theme-switch.same-icon.spin .ic { animation: themeSlide .4s var(--ease) !important; }
+.theme-switch.spin .theme-label { animation: themeSlide .4s var(--ease) .04s backwards !important; }
+@media (prefers-reduced-motion: reduce) { .theme-switch.spin .ic, .theme-switch.spin .theme-label { animation: none !important; } }
