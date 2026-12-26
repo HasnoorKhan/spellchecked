@@ -60,7 +60,7 @@
   /* Particle swap: the old icon + text break into particles and scatter, the new ones
      are rebuilt from particles. Same animation on every switch. */
   var pcv = null, pctx = null, pbusy = false;
-  function sample(iconId) {                      // -> Promise of {parts, w, h, ox, oy} for what the button shows now
+  function sample(iconId, textOnly) {                      // -> Promise of {parts, w, h, ox, oy} for what the button shows now
     var b = btn.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3);
     var ic = btn.querySelector('.ic').getBoundingClientRect(), lb = labelEl.getBoundingClientRect();
     var cs = getComputedStyle(btn), lcs = getComputedStyle(labelEl);
@@ -68,11 +68,11 @@
     var g = c.getContext('2d'); g.scale(dpr, dpr);
     g.fillStyle = lcs.color; g.font = lcs.fontWeight + ' ' + lcs.fontSize + ' ' + lcs.fontFamily; g.textBaseline = 'middle';
     g.fillText(labelEl.textContent, lb.left - b.left, lb.top - b.top + lb.height / 2 + 0.5);
-    var sym = document.querySelector(iconId), svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + cs.color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (sym ? sym.innerHTML : '') + '</svg>';
+    var sym = textOnly ? null : document.querySelector(iconId), svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + cs.color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (sym ? sym.innerHTML : '') + '</svg>';
     return new Promise(function (res) {
       var img = new Image();
       img.onload = function () {
-        g.drawImage(img, ic.left - b.left, ic.top - b.top, ic.width, ic.height);
+        if (!textOnly) g.drawImage(img, ic.left - b.left, ic.top - b.top, ic.width, ic.height);
         var px = g.getImageData(0, 0, c.width, c.height).data, parts = [], step = 1;
         for (var y = 0; y < c.height; y += step) for (var x = 0; x < c.width; x += step) {
           var a = px[(y * c.width + x) * 4 + 3];
@@ -101,8 +101,9 @@
     if (reduce || pbusy) { paintBtn(); return; }
     pbusy = true;
     var curIcon = useEl.getAttribute('href');
-    sample(curIcon).then(function (old) {
-      ensureCanvas(old.w, old.h); btn.classList.add('pfx');
+    var textOnly = INFO[mode === 'auto' ? resolve(mode) : mode].icon === curIcon;   // same icon: animate only the text
+    sample(curIcon, textOnly).then(function (old) {
+      ensureCanvas(old.w, old.h); btn.classList.add('pfx'); btn.classList.toggle('pfx-text', textOnly);
       old.parts.forEach(function (p) { var ang = Math.random() * 6.283, sp = 8 + Math.random() * 26; p.vx = Math.cos(ang) * sp; p.vy = Math.sin(ang) * sp - 6; p.d = Math.random() * .35; });
       return run(560, function (t) {
         pctx.clearRect(0, 0, old.w, old.h); pctx.fillStyle = old.color;
@@ -111,7 +112,7 @@
           pctx.globalAlpha = p.a * (1 - k); pctx.fillRect(p.x + p.vx * e * 2, p.y + p.vy * e * 2, p.u + k, p.u + k);
         });
         pctx.globalAlpha = 1;
-      }).then(function () { paintBtn(); return sample(useEl.getAttribute('href')); });
+      }).then(function () { paintBtn(); return sample(useEl.getAttribute('href'), textOnly); });
     }).then(function (nw) {
       ensureCanvas(nw.w, nw.h);
       nw.parts.forEach(function (p) { var ang = Math.random() * 6.283, r = 10 + Math.random() * 30; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r; p.d = Math.random() * .22; });
@@ -125,7 +126,7 @@
       });
     }).catch(function () { paintBtn(); }).then(function () {
       // hand over to the real icon and text with a short cross-fade (no pop)
-      btn.classList.remove('pfx'); if (pcv) pcv.style.opacity = '0';
+      btn.classList.remove('pfx', 'pfx-text'); if (pcv) pcv.style.opacity = '0';
       setTimeout(function () { if (pctx) pctx.clearRect(0, 0, pcv.width, pcv.height); if (pcv) pcv.style.opacity = ''; pbusy = false; }, 200);
     });
   }
